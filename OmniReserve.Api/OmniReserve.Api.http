@@ -1,6 +1,0 @@
-@OmniReserve.Api_HostAddress = http://localhost:5056
-
-GET {{OmniReserve.Api_HostAddress}}/weatherforecast/
-Accept: application/json
-
-###
