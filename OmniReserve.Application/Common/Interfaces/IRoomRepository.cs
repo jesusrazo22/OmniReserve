@@ -6,6 +6,7 @@ public interface IRoomRepository
 {
     Task AddAsync(Room room);
     Task<Room?> GetByIdAsync(Guid id);
+
     Task<List<Room>> GetAllAsync(CancellationToken cancellationToken = default);
     
     // Nueva firma
