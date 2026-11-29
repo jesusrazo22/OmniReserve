@@ -6,6 +6,7 @@ using OmniReserve.Infrastructure.Persistence;
 using OmniReserve.Infrastructure.Persistence.Repositories;
 using OmniReserve.Infrastructure.Security;
 
+
 namespace OmniReserve.Infrastructure;
 
 public static class DependencyInjection
