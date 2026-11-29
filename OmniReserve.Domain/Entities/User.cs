@@ -6,21 +6,22 @@ namespace OmniReserve.Domain.Entities;
 public class User
 {
     public Guid Id { get; private set; }
-    public string FirstName { get; private set; }
-    public string LastName { get; private set; }
-    
-    public EmailAddress Email { get; private set; }
-    public string PasswordHash { get; private set; }
+    public string FirstName { get; private set; } = null!;
+    public string LastName { get; private set; } = null!;
+    public EmailAddress Email { get; private set; } = null!;
+    public string PasswordHash { get; private set; } = null!;
     public Role Role { get; private set; }
 
     public ICollection<Reservation> Reservations { get; private set; } = new List<Reservation>();
 
+    private User() { }
+
     public User(string firstName, string lastName, string email, string passwordHash, Role role)
     {
-        if (string.IsNullOrWhiteSpace(firstName)) throw new ArgumentNullException(nameof(firstName));
-        if (string.IsNullOrWhiteSpace(lastName)) throw new ArgumentNullException(nameof(lastName));
-        if (string.IsNullOrWhiteSpace(email)) throw new ArgumentNullException(nameof(email));
-        if (string.IsNullOrWhiteSpace(passwordHash)) throw new ArgumentNullException(nameof(passwordHash));
+        if (string.IsNullOrWhiteSpace(firstName)) throw new ArgumentException("First name is required.", nameof(firstName));
+        if (string.IsNullOrWhiteSpace(lastName)) throw new ArgumentException("Last name is required.", nameof(lastName));
+        if (string.IsNullOrWhiteSpace(email)) throw new ArgumentException("Email is required.", nameof(email));
+        if (string.IsNullOrWhiteSpace(passwordHash)) throw new ArgumentException("Password hash is required.", nameof(passwordHash));
 
         Id = Guid.NewGuid();
         FirstName = firstName;
@@ -30,4 +31,3 @@ public class User
         Role = role;
     }
 }
-
