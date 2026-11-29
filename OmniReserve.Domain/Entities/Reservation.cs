@@ -14,10 +14,10 @@ public class Reservation
     public DateTime CheckOutDate { get; private set; }
     public decimal TotalPrice { get; private set; }
     public ReservationStatus Status { get; private set; }
-     
+
     public Reservation(Guid userId, Guid roomId, DateTime checkInDate, DateTime checkOutDate, decimal totalPrice)
     {
-       if (checkInDate >= checkOutDate)
+        if (checkInDate >= checkOutDate)
             throw new InvalidReservationDatesException();
 
         Id = Guid.NewGuid();
@@ -27,5 +27,10 @@ public class Reservation
         CheckOutDate = checkOutDate;
         TotalPrice = totalPrice;
         Status = ReservationStatus.Pending;
+    }
+
+    public Reservation(Guid roomId, Guid userId, DateTime checkInDate, DateTime checkOutDate)
+        : this(userId, roomId, checkInDate, checkOutDate, 0m)
+    {
     }
 }

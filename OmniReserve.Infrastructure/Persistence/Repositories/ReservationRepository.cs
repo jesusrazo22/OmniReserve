@@ -20,15 +20,21 @@ public class ReservationRepository : IReservationRepository
             .Include(r => r.Room)
             .FirstOrDefaultAsync(r => r.Id == id);
     }
+
     public async Task<bool> IsRoomAvailableAsync(Guid roomId, DateTime start, DateTime end)
-{
-    // Colisión si existe una reserva de la misma habitación con CheckInDate < end y CheckOutDate > start
-    bool isOccupied = await _context.Reservations
-        .AnyAsync(r => r.RoomId == roomId &&
-                       r.CheckInDate < end &&
-                       r.CheckOutDate > start);
+    {
+        // Colisión si existe una reserva de la misma habitación con CheckInDate < end y CheckOutDate > start
+        bool isOccupied = await _context.Reservations
+            .AnyAsync(r => r.RoomId == roomId &&
+                           r.CheckInDate < end &&
+                           r.CheckOutDate > start);
 
-    return !isOccupied;
-}
+        return !isOccupied;
+    }
 
+    public async Task AddAsync(Reservation reservation)
+    {
+        await _context.Reservations.AddAsync(reservation);
+        await _context.SaveChangesAsync();
+    }
 }
