@@ -17,6 +17,8 @@ public static class DependencyInjection
         services.AddScoped<IReservationRepository, ReservationRepository>();
 
         services.AddScoped<IRoomRepository, RoomRepository>();
+        
+        services.AddScoped<IPasswordHasher, BCryptPasswordHasher>();
 
         return services;
         
