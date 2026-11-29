@@ -1,15 +1,16 @@
+using System.Security.Claims;
+using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using MediatR;
-using System.Security.Claims;
 using OmniReserve.Application.Reservations.Commands.CreateReservation;
-using OmniReserve.Api.Controllers;
+using OmniReserve.Application.Reservations.Queries.GetAllReservations;
+using OmniReserve.Domain.Constants;
 
-namespace OmniReserve.API.Controllers;
+namespace OmniReserve.Api.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-[Authorize] // Bloqueo Total: Sin JWT, no hay acceso.
+[Authorize] // Bloqueo total: requiere un JWT válido
 public class ReservationsController : ControllerBase
 {
     private readonly IMediator _mediator;
@@ -20,28 +21,37 @@ public class ReservationsController : ControllerBase
     }
 
     [HttpPost]
-    public async Task<IActionResult> CreateReservation([FromBody] CreateReservationRequest request)
+    public async Task<IActionResult> CreateReservation(
+        [FromBody] CreateReservationRequest request,
+        CancellationToken cancellationToken)
     {
-        // 1. EXTRACCIÓN SEGURA (Prevención de IDOR)
+        // 1. Extracción segura desde los claims del token (prevención de IDOR)
         var userIdClaim = HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-        
-        if (string.IsNullOrEmpty(userIdClaim))
+
+        if (string.IsNullOrWhiteSpace(userIdClaim) || !Guid.TryParse(userIdClaim, out var userId))
         {
-            return Unauthorized("Token inválido: No contiene información de usuario.");
+            return Unauthorized("Token inválido: no contiene un identificador de usuario válido.");
         }
 
-        var userId = Guid.Parse(userIdClaim);
-
-        // 2. Orquestar el Comando combinando la Verdad Absoluta (UserId) con los Parámetros (Request)
+        // 2. Orquestar el comando combinando el UserId autenticado con los datos de la petición
         var command = new CreateReservationCommand(
-            RoomId: request.RoomId, 
-            UserId: userId, // <-- Seguro
-            StartDate: request.StartDate, 
+            RoomId: request.RoomId,
+            UserId: userId,
+            StartDate: request.StartDate,
             EndDate: request.EndDate);
 
-        var reservationId = await _mediator.Send(command);
+        var reservationId = await _mediator.Send(command, cancellationToken);
 
         return Ok(reservationId);
     }
-    
+
+    [HttpGet("all")]
+    [Authorize(Roles = Roles.Admin)] // Solo usuarios con el claim de rol Admin
+    public async Task<IActionResult> GetAllReservations(CancellationToken cancellationToken)
+    {
+        var query = new GetAllReservationsQuery();
+        var reservations = await _mediator.Send(query, cancellationToken);
+
+        return Ok(reservations);
+    }
 }

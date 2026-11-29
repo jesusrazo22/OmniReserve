@@ -14,20 +14,22 @@ public class GetReservationDetailsQueryHandler : IRequestHandler<GetReservationD
 
     public async Task<ReservationDetailsDto> Handle(GetReservationDetailsQuery request, CancellationToken cancellationToken)
     {
-        // Como este repositorio usa Eager Loading interno, el objeto 'reservation' 
-        // tendrá todas las ramificaciones pre-cargadas.
         var reservation = await _reservationRepository.GetReservationWithDetailsAsync(request.ReservationId);
 
         if (reservation is null)
         {
-            throw new Exception("Reservación no encontrada."); // Excepción base, luego veremos Middleware
+            throw new Exception("Reservación no encontrada.");
         }
 
-        // Mapeo. Acceder a .User y .Room es seguro y no produce Problema N+1
+        if (reservation.User is null || reservation.Room is null)
+        {
+            throw new InvalidOperationException("La reservación no tiene usuario o habitación asociados.");
+        }
+
         return new ReservationDetailsDto
         {
             Id = reservation.Id,
-           UserEmail = reservation.User.Email.Value,
+            UserEmail = reservation.User.Email.Value,
             RoomNumber = reservation.Room.RoomNumber
         };
     }
