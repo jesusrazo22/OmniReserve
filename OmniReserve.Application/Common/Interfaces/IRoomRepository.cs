@@ -14,3 +14,6 @@ public interface IRoomRepository
 
     Task<List<Room>> GetRoomsByTypeRawAsync(string roomType);
 }
+ 
+
+ 
