@@ -24,6 +24,23 @@ builder.Services.AddSwaggerGen(options =>
 
     var xmlFilename = $"{System.Reflection.Assembly.GetExecutingAssembly().GetName().Name}.xml";
     options.IncludeXmlComments(Path.Combine(AppContext.BaseDirectory, xmlFilename));
+
+    // 1. Agregar la Definición de Seguridad (El botón Authorize en Swagger UI)
+    options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+    {
+        Name = "Authorization",
+        Type = SecuritySchemeType.Http,
+        Scheme = "bearer",
+        BearerFormat = "JWT",
+        In = ParameterLocation.Header,
+        Description = "Ingrese su token JWT válido.\r\n\r\nEjemplo: \"eyJhbGciOiJIUzI1Ni...\""
+    });
+
+    // 2. Aplicar el requisito de seguridad globalmente
+    options.AddSecurityRequirement(document => new OpenApiSecurityRequirement
+    {
+        [new OpenApiSecuritySchemeReference("Bearer", document)] = []
+    });
 });
 
 builder.Services.AddApplication();
