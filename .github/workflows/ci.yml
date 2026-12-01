@@ -27,3 +27,5 @@ jobs:
 
       - name: Run Tests
         run: dotnet test OmniReserve.slnx --no-build -c Release --verbosity normal
+
+        
