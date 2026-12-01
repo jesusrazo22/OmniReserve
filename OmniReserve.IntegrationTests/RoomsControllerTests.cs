@@ -53,5 +53,6 @@ public class RoomsControllerTests : IClassFixture<WebApplicationFactory<Program>
 
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        
     }
 }
