@@ -35,6 +35,7 @@ public class OmniReserveWebApplicationFactory : WebApplicationFactory<Program>
             var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
             db.Database.EnsureCreated();
             
+            
         });
     }
 }
