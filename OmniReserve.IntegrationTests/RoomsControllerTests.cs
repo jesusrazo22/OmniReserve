@@ -11,6 +11,7 @@ public class RoomsControllerTests
     {
         // 1. Arrange
         var factory = new WebApplicationFactory<Program>();
+        
         var client = factory.CreateClient();
 
         // 2. Act
