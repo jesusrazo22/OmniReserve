@@ -43,3 +43,4 @@ services:
     restart: unless-stopped
 volumes:
   omnireserve_pgdata:
+  
