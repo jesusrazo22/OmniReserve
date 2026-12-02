@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -40,7 +41,19 @@ public class OmniReserveWebApplicationFactory : WebApplicationFactory<Program>
                 options.UseInMemoryDatabase(_dbName);
             });
 
-            // 3. Configurar autenticación de prueba para que los endpoints [Authorize] respondan sin 401
+            // 3. Reemplazar IDistributedCache (Redis) por caché distribuida en memoria para CI/tests
+            var cacheDescriptors = services
+                .Where(d => d.ServiceType == typeof(IDistributedCache))
+                .ToList();
+
+            foreach (var descriptor in cacheDescriptors)
+            {
+                services.Remove(descriptor);
+            }
+
+            services.AddDistributedMemoryCache();
+
+            // 4. Configurar autenticación de prueba para que los endpoints [Authorize] respondan sin 401
             services.AddAuthentication(options =>
             {
                 options.DefaultAuthenticateScheme = "TestScheme";
