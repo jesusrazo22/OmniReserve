@@ -6,7 +6,6 @@ using OmniReserve.Application.Rooms.Commands.CreateRoom;
 using OmniReserve.Application.Rooms.Queries.GetAllRooms;
 using OmniReserve.Application.Rooms.Queries.GetRoomById;
 
-
 namespace OmniReserve.Api.Controllers;
 
 [ApiController]
@@ -48,7 +47,7 @@ public class RoomsController : ControllerBase
     {
         var roomId = await _sender.Send(command);
 
-        return Ok(roomId);
+        return CreatedAtAction(nameof(GetRoom), new { id = roomId }, roomId);
     }
 
     /// <summary>
@@ -81,6 +80,9 @@ public class RoomsController : ControllerBase
         var query = new GetRoomByIdQuery { RoomId = id };
 
         var result = await _sender.Send(query);
+
+        if (result is null)
+            return NotFound();
 
         return Ok(result);
     }
