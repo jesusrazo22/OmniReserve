@@ -77,4 +77,4 @@ public class RoomsControllerTests : IClassFixture<OmniReserveWebApplicationFacto
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         Assert.NotNull(response.Headers.Location);
     }
-}
+} 
