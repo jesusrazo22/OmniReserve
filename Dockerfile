@@ -5,6 +5,8 @@ COPY ["OmniReserve.Api/OmniReserve.Api.csproj", "OmniReserve.Api/"]
 COPY ["OmniReserve.Application/OmniReserve.Application.csproj", "OmniReserve.Application/"]
 COPY ["OmniReserve.Domain/OmniReserve.Domain.csproj", "OmniReserve.Domain/"]
 COPY ["OmniReserve.Infrastructure/OmniReserve.Infrastructure.csproj", "OmniReserve.Infrastructure/"]
+COPY ["OmniReserve.IntegrationTests/OmniReserve.IntegrationTests.csproj", "OmniReserve.IntegrationTests/"]
+COPY ["OmniReserve.UnitTests/OmniReserve.UnitTests.csproj", "OmniReserve.UnitTests/"]
 RUN dotnet restore "OmniReserve.slnx"
 COPY . .
 WORKDIR "/src/OmniReserve.Api"
