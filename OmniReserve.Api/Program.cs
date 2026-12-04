@@ -1,6 +1,8 @@
 using System.Text;
 using System.Threading.RateLimiting;
+using HealthChecks.UI.Client;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
@@ -45,6 +47,33 @@ builder.Services.AddSwaggerGen(options =>
 
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
+
+// Cadenas de conexión para Health Checks (ajusta el nombre si en tu appsettings usas otro)
+var pgConnectionString =
+    builder.Configuration.GetConnectionString("OmniReserveDb")
+    ?? builder.Configuration.GetConnectionString("DefaultConnection");
+
+var redisConnectionString =
+    builder.Configuration.GetConnectionString("RedisConnection")
+    ?? builder.Configuration["Redis:ConnectionString"];
+
+var healthChecksBuilder = builder.Services.AddHealthChecks();
+
+if (!string.IsNullOrWhiteSpace(pgConnectionString))
+{
+    healthChecksBuilder.AddNpgSql(
+        connectionString: pgConnectionString,
+        name: "OmniReserve_Postgres",
+        tags: ["database", "sql"]);
+}
+
+if (!string.IsNullOrWhiteSpace(redisConnectionString))
+{
+    healthChecksBuilder.AddRedis(
+        redisConnectionString: redisConnectionString,
+        name: "OmniReserve_Redis",
+        tags: ["cache", "redis"]);
+}
 
 // A. Configurar el Rate Limiter
 builder.Services.AddRateLimiter(options =>
@@ -116,7 +145,11 @@ app.UseAuthorization();
 
 app.MapControllers();
 
+app.MapHealthChecks("/health", new HealthCheckOptions
+{
+    ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse
+});
+
 app.Run();
 
 public partial class Program { }
-
